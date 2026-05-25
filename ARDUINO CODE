@@ -1,0 +1,67 @@
+#define TRIG_PIN 9
+#define ECHO_PIN 10
+#define BUZZER_PIN 8
+
+long duration;
+float distance;
+
+void setup() {
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+float getDistance() {
+  // Clear trigger
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  // Send pulse
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  // Read echo
+  duration = pulseIn(ECHO_PIN, HIGH);
+
+  // Convert to cm
+  distance = duration * 0.034 / 2;
+
+  return distance;
+}
+
+void loop() {
+  float d = getDistance();
+
+  Serial.println(d);
+
+  // Hand detected within 30 cm
+  if (d > 0 && d < 30) {
+
+    // VERY close → fast high beep
+    if (d < 8) {
+      tone(BUZZER_PIN, 1200, 80);
+      delay(100);
+      tone(BUZZER_PIN, 1500, 80);
+      delay(100);
+    }
+
+    // Medium distance → double beep
+    else if (d < 18) {
+      tone(BUZZER_PIN, 900, 120);
+      delay(150);
+      tone(BUZZER_PIN, 900, 120);
+      delay(200);
+    }
+
+    // Far → single slow beep
+    else {
+      tone(BUZZER_PIN, 700, 150);
+      delay(300);
+    }
+  }
+
+  delay(50);
+}
